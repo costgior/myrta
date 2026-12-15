@@ -47,6 +47,30 @@ npm run lint
 NEXT_PUBLIC_SITE_URL=https://www.to-domain-sas.gr
 ```
 
+## Δημοσίευση
+
+### GitHub Pages (στατική έκδοση)
+
+Κάθε push στο `main` χτίζει και δημοσιεύει το site μέσω του `.github/workflows/pages.yml` στη διεύθυνση `https://<user>.github.io/<repo>/`.
+
+Εφάπαξ ρύθμιση στο GitHub: **Settings → Pages → Build and deployment → Source: GitHub Actions**.
+
+Τοπικά:
+
+```powershell
+npm run build:pages
+```
+
+```powershell
+npm run preview:pages
+```
+
+Στη στατική έκδοση δεν υπάρχει server: τα API routes παραλείπονται και η ίδια δοκιμαστική λογική (ταμείο, αναζήτηση, φόρμες) εκτελείται στον browser (`src/lib/services/client.ts`). Για πραγματικές πληρωμές, βάση δεδομένων και email χρειάζεται server (π.χ. Vercel).
+
+### Vercel / Node server (πλήρης έκδοση)
+
+Εισαγωγή του repo στο Vercel ή `npm run build` και `npm start`. Τα API routes είναι τα αρχεία `src/app/api/**/route.api.ts`.
+
 ## Δομή
 
 ```

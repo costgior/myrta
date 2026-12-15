@@ -1,33 +1,28 @@
-import { NextResponse } from "next/server";
 import { catalog } from "@/lib/repository";
-import { computeTotals, getPaymentMethod, getShippingMethod, validateOrderRequest } from "@/lib/checkout";
+import { computeTotals, getPaymentMethod, getShippingMethod, validateOrderRequest, type FieldErrors } from "@/lib/checkout";
 import type { Order, OrderRequest } from "@/lib/types";
 
-/**
- * POST /api/orders — DEMONSTRATION checkout.
- *
- * - Re-prices every line from the catalog (client prices are never trusted).
- * - Validates customer data, shipping/payment method and stock.
- * - Does NOT charge anything and does NOT persist the order: there is no
- *   database or payment provider yet. Persist the order and create a payment
- *   session here once those exist (see README).
- */
-export async function POST(request: Request) {
-  let body: Partial<OrderRequest>;
-  try {
-    body = await request.json();
-  } catch {
-    return NextResponse.json({ error: "Μη έγκυρο αίτημα." }, { status: 400 });
-  }
+export type ServiceResult<T> = { status: number; body: T };
+export type OrderResponse = { order?: Order; errors?: FieldErrors; error?: string };
 
+/**
+ * DEMONSTRATION order creation, shared by POST /api/orders (server deployments)
+ * and the static GitHub Pages build (runs in the browser).
+ *
+ * - Re-prices every line from the catalog (client prices are never trusted on a server).
+ * - Validates customer data, shipping/payment method and stock.
+ * - Does NOT charge anything and does NOT persist the order.
+ *   With a real backend: persist the order and create a payment session in the API route.
+ */
+export async function createDemoOrder(body: Partial<OrderRequest>): Promise<ServiceResult<OrderResponse>> {
   const errors = validateOrderRequest(body);
-  if (Object.keys(errors).length) return NextResponse.json({ errors }, { status: 422 });
+  if (Object.keys(errors).length) return { status: 422, body: { errors } };
 
   if (!Array.isArray(body.lines) || body.lines.length === 0) {
-    return NextResponse.json({ error: "Το καλάθι σας είναι άδειο." }, { status: 422 });
+    return { status: 422, body: { error: "Το καλάθι σας είναι άδειο." } };
   }
   if (body.lines.length > 50) {
-    return NextResponse.json({ error: "Πάρα πολλά προϊόντα σε μία παραγγελία." }, { status: 422 });
+    return { status: 422, body: { error: "Πάρα πολλά προϊόντα σε μία παραγγελία." } };
   }
 
   const lines: Order["lines"] = [];
@@ -36,13 +31,10 @@ export async function POST(request: Request) {
     const variant = product?.variants.find((v) => v.sku === l.sku);
     const qty = Math.floor(Number(l.quantity));
     if (!product || !variant || !(qty > 0)) {
-      return NextResponse.json({ error: "Ένα προϊόν του καλαθιού δεν είναι πλέον διαθέσιμο. Ανανεώστε το καλάθι σας." }, { status: 409 });
+      return { status: 409, body: { error: "Ένα προϊόν του καλαθιού δεν είναι πλέον διαθέσιμο. Ανανεώστε το καλάθι σας." } };
     }
     if (qty > variant.stock) {
-      return NextResponse.json(
-        { error: `Το «${product.name}» (${variant.size}) ${variant.stock === 1 ? "έχει διαθέσιμο μόνο 1 τεμάχιο" : `έχει διαθέσιμα μόνο ${variant.stock} τεμάχια`}.` },
-        { status: 409 }
-      );
+      return { status: 409, body: { error: `Το «${product.name}» (${variant.size}) ${variant.stock === 1 ? "έχει διαθέσιμο μόνο 1 τεμάχιο" : `έχει διαθέσιμα μόνο ${variant.stock} τεμάχια`}.` } };
     }
     const color = product.colors.find((c) => c.id === variant.colorId);
     lines.push({
@@ -92,5 +84,5 @@ export async function POST(request: Request) {
     isDemo: true,
   };
 
-  return NextResponse.json({ order }, { status: 201 });
+  return { status: 201, body: { order } };
 }

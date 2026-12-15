@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { Loader2 } from "lucide-react";
 import { caps } from "@/lib/format";
+import { contact } from "@/lib/services/client";
 
 type Errors = Partial<Record<"name" | "email" | "message", string>>;
 
@@ -21,10 +22,9 @@ export function ContactForm() {
     e.preventDefault();
     setStatus("loading");
     try {
-      const res = await fetch("/api/contact", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(values) });
-      const data = (await res.json()) as { message?: string; errors?: Errors; error?: string };
-      if (!res.ok) {
-        setErrors(data.errors ?? {});
+      const { status, body: data } = await contact(values);
+      if (status >= 400) {
+        setErrors((data.errors ?? {}) as Errors);
         setStatus("error");
         setMessage(data.error ?? "Ελέγξτε τα πεδία της φόρμας.");
         return;

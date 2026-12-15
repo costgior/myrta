@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { notFound } from "next/navigation";
 import { catalog } from "@/lib/repository";
 import { siteConfig } from "@/config/site";
@@ -72,7 +73,7 @@ export default async function ProductPage({ params }: Props) {
       content: (
         <>
           <p>Αποστολή με courier σε {siteConfig.policies.deliveryDays} ({siteConfig.policies.remoteAreaDeliveryDays} για απομακρυσμένες περιοχές). Δωρεάν για αγορές άνω των 50 €, αλλιώς 3,90 €. Δωρεάν παραλαβή από το κατάστημα στη Λάρισα.</p>
-          <p className="mt-3">Μπορείτε να αλλάξετε ή να επιστρέψετε το προϊόν εντός {siteConfig.policies.returnDays} ημερών, αφόρετο και με τις ετικέτες του. <a href="/returns" className="underline underline-offset-4">Περισσότερα</a>.</p>
+          <p className="mt-3">Μπορείτε να αλλάξετε ή να επιστρέψετε το προϊόν εντός {siteConfig.policies.returnDays} ημερών, αφόρετο και με τις ετικέτες του. <Link href="/returns" className="underline underline-offset-4">Περισσότερα</Link>.</p>
         </>
       ),
     },

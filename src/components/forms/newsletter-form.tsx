@@ -4,6 +4,8 @@ import { useState } from "react";
 import { ArrowRight, Loader2 } from "lucide-react";
 import { validateEmail } from "@/lib/checkout";
 import { cn } from "@/lib/cn";
+import Link from "next/link";
+import { newsletter } from "@/lib/services/client";
 
 type Status = { kind: "idle" } | { kind: "loading" } | { kind: "success"; message: string } | { kind: "error"; message: string };
 
@@ -19,13 +21,8 @@ export function NewsletterForm({ tone = "light" }: { tone?: "light" | "dark" }) 
     if (!consent) return setStatus({ kind: "error", message: "Χρειαζόμαστε τη συγκατάθεσή σας για να σας στέλνουμε email." });
     setStatus({ kind: "loading" });
     try {
-      const res = await fetch("/api/newsletter", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ email, consent }),
-      });
-      const data = (await res.json()) as { message?: string; error?: string };
-      if (!res.ok) throw new Error(data.error ?? "Κάτι πήγε στραβά.");
+      const { status, body: data } = await newsletter({ email, consent });
+      if (status >= 400) throw new Error(data.error ?? "Κάτι πήγε στραβά.");
       setStatus({ kind: "success", message: data.message ?? "Ευχαριστούμε!" });
       setEmail("");
       setConsent(false);
@@ -59,7 +56,7 @@ export function NewsletterForm({ tone = "light" }: { tone?: "light" | "dark" }) 
         <input type="checkbox" checked={consent} onChange={(e) => setConsent(e.target.checked)} className="mt-0.5 size-4 shrink-0 accent-current" />
         <span>
           Θέλω να λαμβάνω ενημερώσεις για νέες συλλογές και προσφορές. Μπορώ να διαγραφώ ανά πάσα στιγμή. Διαβάστε την{" "}
-          <a href="/privacy" className="underline underline-offset-2">Πολιτική Απορρήτου</a>.
+          <Link href="/privacy" className="underline underline-offset-2">Πολιτική Απορρήτου</Link>.
         </span>
       </label>
       <p id={`nl-${tone}-status`} role="status" className={cn("mt-3 min-h-5 text-[13px]", status.kind === "error" && (dark ? "text-[#f3b2a9]" : "text-sale"))}>

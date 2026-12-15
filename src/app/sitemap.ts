@@ -2,6 +2,8 @@ import type { MetadataRoute } from "next";
 import { catalog } from "@/lib/repository";
 import { siteConfig } from "@/config/site";
 
+export const dynamic = "force-static";
+
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const [products, categories] = await Promise.all([catalog.listProducts(), catalog.listCategories()]);
   const base = siteConfig.url;

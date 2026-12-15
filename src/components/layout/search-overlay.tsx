@@ -8,6 +8,7 @@ import { Loader2, Search, X } from "lucide-react";
 import type { Product } from "@/lib/types";
 import { Price } from "@/components/product/price";
 import { caps } from "@/lib/format";
+import { searchProducts } from "@/lib/services/client";
 
 const SUGGESTIONS = ["Παλτό", "Πλεκτά", "Τζιν", "Κοστούμι", "Τσάντα", "Γυαλιά ηλίου"];
 
@@ -45,10 +46,9 @@ export function SearchOverlay({ open, onClose }: { open: boolean; onClose: () =>
     const controller = new AbortController();
     const t = setTimeout(async () => {
       try {
-        const res = await fetch(`/api/products?q=${encodeURIComponent(q)}&limit=6`, { signal: controller.signal });
-        if (!res.ok) throw new Error(String(res.status));
-        const data = (await res.json()) as { products: Product[] };
-        setResults(data.products);
+        const products = await searchProducts(q, 6, controller.signal);
+        if (controller.signal.aborted) return;
+        setResults(products);
         setError(false);
       } catch (e) {
         if ((e as Error).name !== "AbortError") setError(true);

@@ -12,6 +12,7 @@ import { caps, formatPrice } from "@/lib/format";
 import { readStorage, STORAGE_KEYS, writeStorage } from "@/lib/storage";
 import type { Order, OrderRequest } from "@/lib/types";
 import { cn } from "@/lib/cn";
+import { placeOrder } from "@/lib/services/client";
 
 const EMPTY = {
   firstName: "",
@@ -77,9 +78,8 @@ export function CheckoutForm() {
     }
     setSubmitting(true);
     try {
-      const res = await fetch("/api/orders", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(req) });
-      const data = (await res.json()) as { order?: Order; errors?: FieldErrors; error?: string };
-      if (!res.ok || !data.order) {
+      const { status, body: data } = await placeOrder(req);
+      if (status >= 400 || !data.order) {
         if (data.errors) setErrors(data.errors);
         throw new Error(data.error ?? "Δεν ήταν δυνατή η καταχώριση της παραγγελίας. Ελέγξτε τα στοιχεία σας.");
       }
